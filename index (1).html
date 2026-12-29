@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>13-maktab banki — Ta'til marafoni</title>
+  <style>
+    :root{
+      --bg:#0b1020;--card:#141c33;--card2:#1b2645;--txt:#f3f6ff;--muted:#9fb0d6;
+      --acc:#22c55e;--acc2:#38bdf8;--gold:#fbbf24;--silver:#cbd5e1;--danger:#fb7185;
+      --border:rgba(255,255,255,.12);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:radial-gradient(circle at top,#1c2a54 0%,var(--bg) 55%);
+      color:var(--txt);min-height:100vh;padding-bottom:84px;
+    }
+    .app{max-width:460px;margin:0 auto;padding:14px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{
+      width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+      background:linear-gradient(135deg,#22c55e,#0ea5e9);font-weight:800;color:#06101e;
+    }
+    .brand h1{margin:0;font-size:15px}
+    .brand p{margin:0;font-size:11px;color:var(--muted)}
+    .pill{
+      background:rgba(255,255,255,.08);border:1px solid var(--border);
+      padding:6px 10px;border-radius:999px;font-size:12px;color:var(--txt);cursor:pointer;
+    }
+    .card-bank{
+      border-radius:20px;padding:18px;position:relative;overflow:hidden;
+      background:linear-gradient(135deg,#1e293b,#0f172a 60%,#1d4ed8);
+      border:1px solid rgba(255,255,255,.2);box-shadow:0 16px 36px rgba(0,0,0,.4);
+    }
+    .card-bank.silver{background:linear-gradient(135deg,#334155,#0f172a 55%,#64748b)}
+    .card-bank.gold{background:linear-gradient(135deg,#78350f,#451a03 50%,#d97706);border-color:rgba(251,191,36,.7)}
+    .bank-row{display:flex;justify-content:space-between;align-items:center}
+    .tier{font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.35);font-weight:700}
+    .bal{font-size:26px;font-weight:800;margin:12px 0 4px;letter-spacing:.3px}
+    .num{font-family:ui-monospace,Consolas,monospace;font-size:15px;letter-spacing:1.4px;margin:8px 0}
+    .meta{display:flex;justify-content:space-between;font-size:12px;opacity:.92}
+    .panel{
+      background:var(--card);border:1px solid var(--border);border-radius:18px;
+      padding:14px;margin-top:12px;
+    }
+    h2{margin:0 0 8px;font-size:16px}
+    p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.45}
+    .btn{
+      width:100%;border:0;border-radius:14px;padding:13px 14px;font-weight:700;font-size:14px;
+      cursor:pointer;background:linear-gradient(135deg,#22c55e,#16a34a);color:#052e16;
+    }
+    .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--border)}
+    .btn.gold{background:linear-gradient(135deg,#fde047,#f59e0b);color:#271500}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    input,select{
+      width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);
+      background:#0c1326;color:var(--txt);font-size:14px;margin-bottom:8px;
+    }
+    .roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .day-node{
+      background:var(--card2);border:1px solid var(--border);border-radius:14px;
+      padding:10px;text-align:left;cursor:pointer;color:var(--txt);
+    }
+    .day-node.done{border-color:rgba(34,197,94,.6);background:rgba(34,197,94,.12)}
+    .day-node.open{border-color:rgba(56,189,248,.7)}
+    .day-node.locked{opacity:.65}
+    .day-num{font-weight:800;font-size:13px}
+    .day-date{font-size:10px;color:var(--muted)}
+    .day-tag{font-size:10px;margin-top:4px;font-weight:700}
+    .timer-bar{height:8px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin:8px 0 12px}
+    .timer-fill{height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);width:100%;transition:width .25s linear}
+    .opt{
+      width:100%;text-align:left;padding:12px;border-radius:12px;margin-bottom:8px;
+      background:var(--card2);border:1px solid var(--border);color:var(--txt);font-size:13px;cursor:pointer;
+    }
+    .opt.ok{border-color:#22c55e;background:rgba(34,197,94,.18)}
+    .opt.bad{border-color:#fb7185;background:rgba(251,113,133,.18)}
+    .receipt{
+      background:#fff;color:#0f172a;border-radius:16px;padding:16px;position:relative;
+      border:2px dashed #0f172a;font-size:13px;
+    }
+    .receipt h3{margin:0 0 4px;text-align:center;font-size:16px;letter-spacing:.5px}
+    .receipt .sub{text-align:center;font-size:11px;color:#475569;margin-bottom:10px}
+    .r-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dotted #cbd5e1}
+    .stamp{
+      position:absolute;right:12px;bottom:14px;width:96px;height:96px;border-radius:50%;
+      border:3px solid rgba(22,163,74,.75);color:rgba(22,163,74,.85);
+      display:grid;place-items:center;text-align:center;font-weight:900;font-size:11px;
+      transform:rotate(-14deg);pointer-events:none;background:rgba(255,255,255,.72);
+    }
+    .nav{
+      position:fixed;left:0;right:0;bottom:0;background:rgba(11,16,32,.95);
+      backdrop-filter:blur(10px);border-top:1px solid var(--border);
+      display:flex;justify-content:space-around;padding:8px 6px;
+    }
+    .nav button{
+      background:none;border:0;color:var(--muted);font-size:11px;font-weight:700;
+      cursor:pointer;padding:6px 10px;border-radius:10px;
+    }
+    .nav button.active{color:var(--txt);background:rgba(255,255,255,.08)}
+    .toast{
+      position:fixed;top:14px;left:50%;transform:translateX(-50%);
+      background:#0f172a;border:1px solid var(--acc);color:var(--txt);
+      padding:9px 14px;border-radius:999px;font-size:12px;z-index:99;display:none;
+    }
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+    .chip{padding:8px 11px;border-radius:10px;background:var(--card2);border:1px solid var(--border);color:var(--txt);cursor:pointer;font-size:13px}
+    .chip.sel{background:#22c55e;color:#052e16;font-weight:800}
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="app" id="app"></div>
+
+  <nav class="nav" id="nav" style="display:none">
+    <button id="tab-home" class="active" onclick="go('home')">Karta</button>
+    <button id="tab-map" onclick="go('map')">15 kunlik</button>
+    <button id="tab-hist" onclick="go('hist')">Kvitansiya</button>
+  </nav>
+
+<script>
+const STORAGE_KEY = "maktab13_marafon_v1";
+const TEACHER_PIN = "1313";
+
+const DAYS = [
+  {d:1, date:"2027-01-01", pass:"", title:"Matnli hujjat bilan ishlash", brief:"Kompyuterda yozuv kiritish va sahifa yaratish asoslari. Kursorni kerakli joyga qo'yib yozish boshlanadi.",
+   q:"Yangi hujjatda matn qayerdan boshlab yoziladi?", opts:["Kursor turgan joydan","Faqat eng pastdan","Faqat o'ng chetdan"], ans:0,
+   t3:{prompt:"Qaysi tugmalar matn yozish uchun asosiy?", items:["Harflar","Caps Lock","Alt+F4","Power"], need:[0,1]},
+   t4:{pairs:[["Save","Saqlash"],["Print","Chop etish"],["Undo","Bekor qilish"]], ans:[0,1,2]},
+   boss:{q:"Hujjatni yozishdan oldin eng to'g'ri qadam qaysi?", opts:["Yangi sahifa ochish","Kompyuterni o'chirish","Kabelni uzish"], ans:0}},
+  {d:2, date:"2027-01-02", pass:"olma", title:"Sichqoncha va klaviatura", brief:"Sichqoncha chap tugmasi tanlaydi, g'ildirak aylantiradi. Klaviatura esa belgi va buyruq kiritadi.",
+   q:"Obyektni tanlash uchun sichqonchaning qaysi tugmasi bosiladi?", opts:["Chap tugma","O'rta g'ildirak","Kabel qismi"], ans:0,
+   t3:{prompt:"Klaviatura/sichqonchaga oid elementlarni tanlang:", items:["Enter","Space","USB sim","Monitor oynasi"], need:[0,1]},
+   t4:{pairs:[["Space","Bo'sh joy"],["Backspace","Chapdagi belgi"],["Enter","Yangi qator"]], ans:[0,1,2]},
+   boss:{q:"Katta harf yozishga yordam beruvchi tugma qaysi?", opts:["Shift","Esc","NumLock"], ans:0}},
+  {d:3, date:"2027-01-03", pass:"qor", title:"Matnni belgilash va tahrirlash", brief:"Matnni o'zgartirish uchun avval uni belgilash kerak. Belgilangan qism rang bilan ajralib turadi.",
+   q:"Tahrirlashdan oldin matn bilan nima qilinadi?", opts:["Belgilanadi","O'chiriladi","Yopiladi"], ans:0,
+   t3:{prompt:"Matnni belgilashga mos usullarni belgilang:", items:["Sichqoncha bilan sudrash","Ctrl+A","Print Screen","Qayta yuklash"], need:[0,1]},
+   t4:{pairs:[["Ctrl+A","Hammasini belgilash"],["Ctrl+B","Qalin yozuv"],["Ctrl+I","Qiysiq yozuv"]], ans:[0,1,2]},
+   boss:{q:"Barcha matnni bir zumda belgilash qisqa tugmasi?", opts:["Ctrl + A","Ctrl + P","Ctrl + S"], ans:0}},
+  {d:4, date:"2027-01-04", pass:"banan", title:"Matnni uchirish", brief:"Keraksiz harf yoki so'zni o'chirishda Backspace va Delete tugmalari ishlatiladi.",
+   q:"Kursordan chapdagi belgini qaysi tugma uchiradi?", opts:["Backspace","Tab","Shift"], ans:0,
+   t3:{prompt:"O'chirish bilan bog'liq tugmalarni tanlang:", items:["Backspace","Delete","F1","Caps Lock"], need:[0,1]},
+   t4:{pairs:[["Backspace","Chapni uchiradi"],["Delete","O'ngni uchiradi"],["Undo","Qaytaradi"]], ans:[0,1,2]},
+   boss:{q:"Tasodifan kerakli so'zni uchirib yuborsangiz nima qilasiz?", opts:["Bekor qilish (Ctrl+Z)","Hujjatni yopasiz","Qayta yozasiz"], ans:0}},
+  {d:5, date:"2027-01-05", pass:"tut", title:"Matnni kuchirish", brief:"Nusxa olish (Copy) asl matnni joyida qoldiradi, ko'chirish (Cut) esa boshqa joyga o'tkazadi.",
+   q:"Matnni boshqa joyga o'tkazish amali nima deyiladi?", opts:["Ko'chirish (Cut)","Saqlash","Chop etish"], ans:0,
+   t3:{prompt:"Nusxa va joylashtirish tugmalarini tanlang:", items:["Ctrl+C","Ctrl+V","Alt+Tab","F5"], need:[0,1]},
+   t4:{pairs:[["Ctrl+C","Nusxa olish"],["Ctrl+X","Kesib olish"],["Ctrl+V","Joylashtirish"]], ans:[0,1,2]},
+   boss:{q:"Nusxa olingan matn vaqtincha qayerda turadi?", opts:["Almshinuv buferida","Printerda","Klaviatura tagida"], ans:0}},
+  {d:6, date:"2027-01-06", pass:"kitob", title:"Asosiy tugmalar va chop etish", brief:"Hujjatni qog'ozga chiqarishdan oldin sahifa ko'rinishi tekshiriladi.",
+   q:"Chop etishdan oldin nima tekshiriladi?", opts:["Sahifa ko'rinishi","Monitor rangi","Sichqoncha simi"], ans:0,
+   t3:{prompt:"Chop etishga oid sozlamalarni tanlang:", items:["Nusxalar soni","Printer nomi","Wi-Fi paroli","Ovoz balandligi"], need:[0,1]},
+   t4:{pairs:[["Ctrl+P","Chop etish"],["Preview","Ko'rib chiqish"],["Copies","Nusxa soni"]], ans:[0,1,2]},
+   boss:{q:"Faqat 1-betni chop etish uchun nima ko'rsatiladi?", opts:["Sahifalar: 1","Masshtab: 0%","Qog'ozsiz"], ans:0}},
+  {d:7, date:"2027-01-07", pass:"kalit", title:"Save tugmasi va fayl nomi", brief:"Faylga tushunarli nom berish keyinchalik uni tez topishga yordam beradi.",
+   q:"Hujjatni xotirada saqlash buyrug'i qaysi?", opts:["Save","Zoom","Close"], ans:0,
+   t3:{prompt:"Yaxshi fayl nomiga mos belgilarni tanlang:", items:["5A_matn","Dars_07","???","***"], need:[0,1]},
+   t4:{pairs:[["Save","Saqlash"],["Save As","Boshqa nomda"],["Folder","Jild"]], ans:[0,1,2]},
+   boss:{q:"Faylni boshqa papkaga yangi nom bilan saqlash nima?", opts:["Save As","Delete","Rename"], ans:0}},
+  {d:8, date:"2027-01-08", pass:"quyosh", title:"Matnni tekshirish", brief:"Yozilgan matnda imlo va tinish belgilari xatolari tekshiriladi.",
+   q:"Imlo xatosini topish nimaga yordam beradi?", opts:["Matnni tushunarli qilishga","Faylni hajmini oshirishga","Sichqonchani o'chirishga"], ans:0,
+   t3:{prompt:"Tekshirishda e'tibor beriladigan jihatlarni tanlang:", items:["Imlo","Nuqta-vergul","Rasm o'lchami","Kabel uzunligi"], need:[0,1]},
+   t4:{pairs:[["Nuqta","Gap oxiri"],["Vergul","Sanash"],["Imlo","To'g'ri yozuv"]], ans:[0,1,2]},
+   boss:{q:"Gap oxirida qaysi belgi qo'yiladi?", opts:["Nuqta","Vergul","Chiziqcha"], ans:0}},
+  {d:9, date:"2027-01-09", pass:"yulduz", title:"Pencil va Brush uskunalari", brief:"Grafik muharrirda Pencil ingichka chiziq, Brush esa kengroq va yumshoqroq chiziq chizadi.",
+   q:"Qaysi vosita kengroq chiziq chizishga mos?", opts:["Brush","Text","Eraser"], ans:0,
+   t3:{prompt:"Chizish vositalarini tanlang:", items:["Pencil","Brush","Trash","Recycle"], need:[0,1]},
+   t4:{pairs:[["Pencil","Ingichka chiziq"],["Brush","Kengroq cho'tka"],["Fill","Bo'yash"]], ans:[0,1,2]},
+   boss:{q:"Rasmni bo'yash uchun qaysi vosita qulay?", opts:["Fill (Chelak)","Crop","Zoom"], ans:0}},
+  {d:10, date:"2027-01-10", pass:"shamol", title:"Chiziq qalinligi, rangi va shakllar", brief:"Shakllar vositasi to'g'ri to'rtburchak, aylana va chiziqlarni aniq chizadi.",
+   q:"Tayyor aylana chizish uchun nima ishlatiladi?", opts:["Shakllar (Shapes)","O'chirg'ich","Qidiruv"], ans:0,
+   t3:{prompt:"Rasm ko'rinishini o'zgartiruvchi xususiyatlarni tanlang:", items:["Rang","Qalinlik","Parol","Batareya"], need:[0,1]},
+   t4:{pairs:[["Color","Rang"],["Size","Qalinlik"],["Shapes","Shakllar"]], ans:[0,1,2]},
+   boss:{q:"Chiziq rangi fon bilan bir xil bo'lsa nima bo'ladi?", opts:["Ko'rinmay qoladi","Qalinlashadi","Saqlanadi"], ans:0}},
+  {d:11, date:"2027-01-11", pass:"daryo", title:"Tasvirni kesish va nusxalash", brief:"Select vositasi bilan rasmning faqat kerakli qismi ajratilib, nusxalanadi yoki kesiladi.",
+   q:"Tasvirning keraksiz chetini olib tashlash nima?", opts:["Kesish (Crop)","Bo'yash","Saqlash"], ans:0,
+   t3:{prompt:"Tasvir bilan ishlash amallarini tanlang:", items:["Select","Crop","Format C:","Shutdown"], need:[0,1]},
+   t4:{pairs:[["Select","Ajratish"],["Crop","Kesish"],["Paste","Joylashtirish"]], ans:[0,1,2]},
+   boss:{q:"Nusxa olingan rasmni qayta qo'yish tugmasi?", opts:["Paste","Undo","Print"], ans:0}},
+  {d:12, date:"2027-01-12", pass:"qush", title:"Eraser va rasmni saqlash", brief:"Eraser keraksiz chiziqlarni tozalaydi, PNG/JPG format esa rasmni saqlaydi.",
+   q:"Chizilgan xato chiziqni tozalash vositasi qaysi?", opts:["Eraser","Zoom","Text"], ans:0,
+   t3:{prompt:"Rasm formatlarini tanlang:", items:["PNG","JPG","EXE","BAT"], need:[0,1]},
+   t4:{pairs:[["Eraser","O'chirg'ich"],["PNG","Rasm formati"],["JPG","Rasm formati"]], ans:[0,1,2]},
+   boss:{q:"Rasmni saqlamasdan oynani yopsak nima bo'ladi?", opts:["O'zgarishlar yo'qoladi","Avto-chop bo'ladi","Karta to'ladi"], ans:0}},
+  {d:13, date:"2027-01-13", pass:"bayroq", title:"Abzats va shrift formatlash", brief:"Sarlavha kattaroq, asosiy matn esa bir xil o'lchamda bo'lsa o'qish osonlashadi.",
+   q:"Matnni o'rtaga tekislash nima beradi?", opts:["Chiroyli ko'rinish","Virus","Internet"], ans:0,
+   t3:{prompt:"Shrift xususiyatlarini tanlang:", items:["Shrift nomi","Shrift o'lchami","IP manzil","RAM"], need:[0,1]},
+   t4:{pairs:[["Align Left","Chapga tekislash"],["Center","Markazga"],["Bold","Qalin"]], ans:[0,1,2]},
+   boss:{q:"Hujjatda 5 xil shrift aralashtirish qanday natija beradi?", opts:["Tartibsiz ko'rinadi","Tezlashadi","Saqlanadi"], ans:0}},
+  {d:14, date:"2027-01-14", pass:"daftar", title:"Jadval va rasm joylashtirish", brief:"Ma'lumotlarni tartibli ko'rsatishda jadval, ko'rgazmalilikda esa rasm qo'llaniladi.",
+   q:"Qator va ustunlardan tashkil topgan tuzilma nima?", opts:["Jadval","Kursor","Papka"], ans:0,
+   t3:{prompt:"Hujjatga qo'shiladigan obyektlarni tanlang:", items:["Jadval","Rasm","BIOS","Driver"], need:[0,1]},
+   t4:{pairs:[["Ustun","Vertikal qator"],["Qator","Gorizontal chiziq"],["Katak","Kesishma"]], ans:[0,1,2]},
+   boss:{q:"Jadval katagiga nima kiritish mumkin?", opts:["Matn va son","Faqat rasm","Faqat sana"], ans:0}},
+  {d:15, date:"2027-01-15", pass:"final", title:"Raqamli xavfsizlik va yakun", brief:"Parolni sir saqlash, shubhali havolaga bosmaslik va fayllarni tartibli saqlash — marafon yakuni!",
+   q:"Begona havolaga bosishdan oldin nima qilinadi?", opts:["Manzil tekshiriladi","Parol yoziladi","Karta raqami yuboriladi"], ans:0,
+   t3:{prompt:"Xavfsiz odatlarni tanlang:", items:["Kuchli parol","Nusxa saqlash","PINni tarqatish","Soxta SMS"], need:[0,1]},
+   t4:{pairs:[["Parol","Himoya"],["Backup","Zaxira"],["PIN","Maxfiy kod"]], ans:[0,1,2]},
+   boss:{q:"15 kunlik marafonning asosiy yutug'i nima?", opts:["Bilim va tajriba","Soxta chek","Virus"], ans:0}}
+];
+
+let state = loadState();
+let view = "home";
+let teacherUnlocked = false;
+let mission = null;
+let timerId = null;
+
+function norm(s){
+  return (s||"").toLowerCase().trim().replace(/['`’ʻ]/g,"").replace(/o‘|o'/g,"o").replace(/g‘|g'/g,"g");
+}
+function checksum(str){
+  let h = 13;
+  for(let i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) % 997;
+  return h.toString(36).toUpperCase();
+}
+function makeRecoveryCode(s){
+  const payload = `${s.name}|${s.cls}|${s.balance}|${s.done.join(",")}|${s.unlocked.join(",")}`;
+  const b64 = btoa(unescape(encodeURIComponent(payload))).replace(/=/g,"");
+  return `TM13-${b64}-${checksum(payload)}`;
+}
+function parseRecoveryCode(code){
+  try{
+    const parts = code.trim().split("-");
+    if(parts.length<3 || parts[0]!=="TM13") return null;
+    const cs = parts.pop();
+    const b64 = parts.slice(1).join("-");
+    const pad = b64 + "=".repeat((4 - b64.length%4)%4);
+    const payload = decodeURIComponent(escape(atob(pad)));
+    if(checksum(payload)!==cs) return null;
+    const [name,cls,bal,done,un] = payload.split("|");
+    return {
+      name, cls, balance: Math.max(0, Number(bal)||0),
+      done: done ? done.split(",").map(Number).filter(Boolean) : [1],
+      unlocked: un ? un.split(",").map(Number).filter(Boolean) : [1]
+    };
+  }catch{return null;}
+}
+function defaultState(){
+  const rnd = ()=>Math.floor(1000+Math.random()*9000);
+  return {
+    name:"", cls:"5-A", cardNum:`8600 1313 ${rnd()} ${rnd()}`,
+    balance:0, streak:0, lastDay:0, unlocked:[1], done:[], receipts:[], charity:0
+  };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultState(), parsed);
+  }catch{return defaultState();}
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function fmtSum(n){ return Number(n||0).toLocaleString("ru-RU").replace(/,/g," ") + " so'm"; }
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display="block";
+  clearTimeout(toast._t); toast._t = setTimeout(()=>el.style.display="none",2400);
+}
+function tierInfo(bal){
+  if(bal>=150000) return {cls:"gold", label:"GOLD KARTA"};
+  if(bal>=50000) return {cls:"silver", label:"SILVER KARTA"};
+  return {cls:"", label:"START KARTA"};
+}
+function todayStr(){
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth()+1).padStart(2,"0");
+  const d = String(now.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+function isDateReached(dateStr){
+  return teacherUnlocked || todayStr() >= dateStr;
+}
+function go(v){
+  clearInterval(timerId); mission=null; view=v;
+  ["home","map","hist"].forEach(id=>{
+    const b = document.getElementById("tab-"+id);
+    if(b) b.classList.toggle("active", id===v);
+  });
+  render();
+}
+
+function render(){
+  const app = document.getElementById("app");
+  const nav = document.getElementById("nav");
+  if(!state.name){
+    nav.style.display="none";
+    app.innerHTML = `
+      <div class="topbar">
+        <div class="brand"><div class="logo">13</div><div><h1>13-maktab banki</h1><p>Virtual karta ochish</p></div></div>
+      </div>
+      <div class="panel">
+        <h2>Ta'til marafoniga xush kelibsiz!</h2>
+        <p>Ism-familiya va sinfingizni kiriting — sizga shaxsiy virtual karta ochiladi. Pullar hech qachon nolga tushmaydi.</p>
+        <input id="inpName" placeholder="Ism-familiya (masalan: Azizbek Karimov)" />
+        <select id="inpCls">
+          <option value="5-A" selected>5-A sinf</option>
+          <option value="5-B">5-B sinf</option>
+          <option value="5-V">5-V sinf</option>
+        </select>
+        <button class="btn" onclick="openCard()">Karta ochish</button>
+        <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
+        <p style="font-size:12px">Eski tiklash kodingiz bormi?</p>
+        <input id="inpCode" placeholder="TM13-... kodini kiriting" />
+        <button class="btn sec" onclick="restoreFromCode()">Kod orqali tiklash</button>
+      </div>`;
+    return;
+  }
+  nav.style.display="flex";
+  if(mission) return renderMission();
+  if(view==="home") return renderHome();
+  if(view==="map") return renderMap();
+  if(view==="hist") return renderHist();
+}
+
+function openCard(){
+  const name = document.getElementById("inpName").value.trim();
+  const cls = document.getElementById("inpCls").value;
+  if(name.length<3) return toast("Ism-familiyani to'liq kiriting");
+  state.name = name; state.cls = cls; saveState();
+  toast("Virtual karta ochildi!");
+  go("home");
+}
+function restoreFromCode(){
+  const c = document.getElementById("inpCode").value;
+  const data = parseRecoveryCode(c);
+  if(!data) return toast("Kod noto'g'ri yoki o'zgartirilgan");
+  state = Object.assign(defaultState(), state, data);
+  saveState();
+  toast("Balans va kunlar tiklandi!");
+  go("home");
+}
+
+function renderHome(){
+  const t = tierInfo(state.balance);
+  const code = makeRecoveryCode(state);
+  document.getElementById("app").innerHTML = `
+    <div class="topbar">
+      <div class="brand"><div class="logo">13</div><div><h1>13-maktab banki</h1><p>Bugun: ${todayStr()}</p></div></div>
+      <button class="pill" onclick="go('map')">15 kunlik</button>
+    </div>
+    <div class="card-bank ${t.cls}">
+      <div class="bank-row"><strong>13-MAKTAB BANKI</strong><span class="tier">${t.label}</span></div>
+      <div class="bal">${fmtSum(state.balance)}</div>
+      <div class="num" id="cardNum">${state.cardNum}</div>
+      <div class="meta"><span>${state.name} (${state.cls})</span><span>EXP 12/28</span></div>
+    </div>
+    <div class="grid2">
+      <button class="btn" onclick="go('map')">Topshiriqqa kirish</button>
+      <button class="btn sec" onclick="donate()">Kutubxona fondi</button>
+    </div>
+    <div class="panel">
+      <h2>Holat va tiklash kodi</h2>
+      <p>Bajarilgan kunlar: <b>${state.done.length} / 15</b> • Ketma-ketlik: <b>${state.streak} kun</b></p>
+      <input readonly value="${code}" onclick="this.select()" />
+      <button class="btn sec" onclick="copyText('${code}','Tiklash kodi nusxalandi')">Kodni nusxalash</button>
+      <p style="font-size:11px;margin-top:8px">Agar boshqa brauzerga o'tsangiz yoki xotira tozalansa, shu kod bilan tiklang.</p>
+    </div>`;
+}
+function donate(){
+  if(state.balance < 5000) return toast("Xayriya uchun kamida 5 000 so'm kerak");
+  state.balance -= 5000; state.charity += 5000; saveState();
+  toast("5 000 so'm kutubxona fondiga o'tkazildi!");
+  renderHome();
+}
+
+function renderMap(){
+  const nodes = DAYS.map(item=>{
+    const isDone = state.done.includes(item.d);
+    const isUnlocked = item.d===1 || state.unlocked.includes(item.d) || teacherUnlocked;
+    const dateOk = isDateReached(item.date);
+    let cls = "locked", tag = "Qulflangan";
+    if(isDone){ cls="done"; tag="Bajarildi ✓"; }
+    else if(isUnlocked && dateOk){ cls="open"; tag="Ochiq →"; }
+    else if(dateOk){ cls="open"; tag="Parol kerak"; }
+    return `<button class="day-node ${cls}" onclick="selectDay(${item.d})">
+      <div class="day-num">${item.d}-kun</div>
+      <div class="day-date">${item.date.slice(5)}</div>
+      <div class="day-tag">${tag}</div>
+    </button>`;
+  }).join("");
+
+  document.getElementById("app").innerHTML = `
+    <div class="topbar">
+      <div class="brand"><div class="logo">13</div><div><h1>15 kunlik yo'l xaritasi</h1><p>Balans: ${fmtSum(state.balance)}</p></div></div>
+      <button class="pill" onclick="toggleTeacher()">${teacherUnlocked?"O'qituvchi: ON":"PIN"}</button>
+    </div>
+    <div class="panel">
+      <p>1-kun parolsiz ochiq. 2–15-kunlar o'z sanasida va guruhdagi <b>kun paroli</b> bilan ochiladi. Bir marta ochilsa, qayta so'ralmaydi.</p>
+      <div class="roadmap">${nodes}</div>
+      <div id="unlockBox" style="margin-top:12px"></div>
+    </div>`;
+}
+function toggleTeacher(){
+  if(teacherUnlocked){ teacherUnlocked=false; toast("O'qituvchi rejimi yopildi"); return renderMap(); }
+  const p = prompt("O'qituvchi PIN kodini kiriting:");
+  if(p===TEACHER_PIN){ teacherUnlocked=true; toast("Barcha 15 kun vaqtincha ochildi"); renderMap(); }
+  else toast("PIN noto'g'ri");
+}
+function selectDay(d){
+  const item = DAYS[d-1];
+  const isUnlocked = d===1 || state.unlocked.includes(d) || teacherUnlocked;
+  const dateOk = isDateReached(item.date);
+  if(!dateOk){
+    return toast(`${item.d}-kun ${item.date} sanasida ochiladi`);
+  }
+  if(isUnlocked){
+    return startMission(d);
+  }
+  document.getElementById("unlockBox").innerHTML = `
+    <div class="panel" style="background:var(--card2)">
+      <h2>${d}-kun: ${item.title}</h2>
+      <p>Telegram guruhiga tashlangan kun parolini kiriting (bir marta kiritiladi):</p>
+      <input id="dayPass" placeholder="Kun paroli" />
+      <button class="btn" onclick="checkDayPass(${d})">Kunni ochish</button>
+    </div>`;
+}
+function checkDayPass(d){
+  const item = DAYS[d-1];
+  const val = norm(document.getElementById("dayPass").value);
+  if(val === norm(item.pass)){
+    if(!state.unlocked.includes(d)) state.unlocked.push(d);
+    saveState();
+    toast(`${d}-kun ochildi!`);
+    startMission(d);
+  } else {
+    toast("Parolni tekshirib ko'ring (bo'sh joy va katta-kichik harf muhim emas)");
+  }
+}
+
+function startMission(d){
+  mission = {
+    day: d, data: DAYS[d-1], step: 1, earned: 0, correctCount: 0,
+    timeLeft: 40, sel: [], pairStep: 0, answered: false
+  };
+  renderMission();
+}
+function startTimer(onExpire){
+  clearInterval(timerId);
+  mission.timeLeft = 40;
+  timerId = setInterval(()=>{
+    mission.timeLeft--;
+    const fill = document.getElementById("tFill");
+    const txt = document.getElementById("tTxt");
+    if(fill) fill.style.width = Math.max(0,(mission.timeLeft/40)*100) + "%";
+    if(txt) txt.textContent = mission.timeLeft + "s";
+    if(mission.timeLeft<=0){ clearInterval(timerId); onExpire(); }
+  },1000);
+}
+function award(base){
+  const speedBonus = mission.timeLeft>=20 ? 2000 : 1000;
+  const sum = base + speedBonus;
+  mission.earned += sum;
+  mission.correctCount++;
+  toast(`+${fmtSum(sum)} (tezlik bonusi bilan)`);
+}
+
+function renderMission(){
+  clearInterval(timerId);
+  const {day, data, step} = mission;
+  const app = document.getElementById("app");
+  const head = `<div class="topbar">
+    <div class="brand"><div class="logo">${day}</div><div><h1>${day}-kun: ${data.title}</h1><p>${step}/5 bosqich • Yig'ildi: ${fmtSum(mission.earned)}</p></div></div>
+    <button class="pill" onclick="go('map')">Chiqish</button>
+  </div>`;
+
+  if(step===1){
+    app.innerHTML = head + `<div class="panel">
+      <h2>1-bosqich: Brifing</h2>
+      <p>${data.brief}</p>
+      <div class="panel" style="background:var(--card2)"><b>Misol:</b> ${data.t4.pairs[0][0]} → ${data.t4.pairs[0][1]}</div>
+      <button class="btn" onclick="mission.step=2;renderMission()">Tushundim, boshladik!</button>
+    </div>`;
+    return;
+  }
+
+  app.innerHTML = head + `<div class="panel">
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span>Taymer (40s)</span><b id="tTxt">40s</b></div>
+    <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
+    <div id="stage"></div>
+  </div>`;
+
+  if(step===2){
+    document.getElementById("stage").innerHTML = `
+      <h2>2-bosqich: Tezkor test</h2>
+      <p>${data.q}</p>
+      ${data.opts.map((o,i)=>`<button class="opt" onclick="ansQuiz(${i},${data.ans},this)">${o}</button>`).join("")}`;
+    startTimer(()=>nextStep(false,"Vaqt tugadi, lekin balansingiz saqlanadi!"));
+  } else if(step===3){
+    mission.sel = [];
+    document.getElementById("stage").innerHTML = `
+      <h2>3-bosqich: Tanlash amaliyoti</h2>
+      <p>${data.t3.prompt}</p>
+      <div class="chips">${data.t3.items.map((it,i)=>`<button class="chip" onclick="toggleChip(${i},this)">${it}</button>`).join("")}</div>
+      <button class="btn" style="margin-top:10px" onclick="checkChips()">Tekshirish</button>`;
+    startTimer(()=>nextStep(false,"Vaqt tugadi!"));
+  } else if(step===4){
+    mission.pairStep = 0;
+    renderPairs();
+    startTimer(()=>nextStep(false,"Vaqt tugadi!"));
+  } else if(step===5){
+    document.getElementById("stage").innerHTML = `
+      <h2>5-bosqich: Boss sinovi (2× bonus)</h2>
+      <p>${data.boss.q}</p>
+      ${data.boss.opts.map((o,i)=>`<button class="opt" onclick="ansQuiz(${i},${data.boss.ans},this,true)">${o}</button>`).join("")}`;
+    startTimer(()=>finishDay());
+  }
+}
+
+function ansQuiz(i, ans, btn, isBoss=false){
+  if(mission.answered) return;
+  mission.answered = true; clearInterval(timerId);
+  const ok = i===ans;
+  btn.classList.add(ok?"ok":"bad");
+  if(ok) award(isBoss?8000:4000);
+  else toast("Xato, lekin pul ayirilmaydi!");
+  setTimeout(()=>{
+    mission.answered = false;
+    if(isBoss) finishDay();
+    else { mission.step++; renderMission(); }
+  }, 900);
+}
+function toggleChip(i, el){
+  if(mission.sel.includes(i)) mission.sel = mission.sel.filter(x=>x!==i);
+  else mission.sel.push(i);
+  el.classList.toggle("sel");
+}
+function checkChips(){
+  clearInterval(timerId);
+  const need = mission.data.t3.need.slice().sort().join(",");
+  const got = mission.sel.slice().sort().join(",");
+  if(need===got) award(5000);
+  else toast("Qisman/noto'g'ri, keyingi bosqichga o'tamiz");
+  mission.step = 4; renderMission();
+}
+function renderPairs(){
+  const pairs = mission.data.t4.pairs;
+  const p = pairs[mission.pairStep];
+  const opts = pairs.map((x,idx)=>({idx,label:x[1]})).sort(()=>Math.random()-.5);
+  document.getElementById("stage").innerHTML = `
+    <h2>4-bosqich: Moslashtirish (${mission.pairStep+1}/${pairs.length})</h2>
+    <p><b>${p[0]}</b> nimani bildiradi?</p>
+    ${opts.map(o=>`<button class="opt" onclick="pickPair(${o.idx})">${o.label}</button>`).join("")}`;
+}
+function pickPair(idx){
+  if(idx===mission.pairStep){
+    mission.pairStep++;
+    if(mission.pairStep>=mission.data.t4.pairs.length){
+      clearInterval(timerId);
+      award(5000);
+      mission.step = 5; renderMission();
+    } else renderPairs();
+  } else {
+    toast("Boshqa variantni sinab ko'ring");
+  }
+}
+function nextStep(ok, msg){
+  toast(msg);
+  mission.step++;
+  renderMission();
+}
+
+function finishDay(){
+  clearInterval(timerId);
+  const d = mission.day;
+  const streakBonus = (state.lastDay === d-1) ? 3000 : 0;
+  const cashback = mission.correctCount>=3 ? Math.round(mission.earned*0.05) : 0;
+  const totalToday = Math.max(2000, mission.earned + streakBonus + cashback);
+
+  state.balance += totalToday;
+  if(!state.done.includes(d)) state.done.push(d);
+  state.streak = (state.lastDay===d-1) ? state.streak+1 : 1;
+  state.lastDay = Math.max(state.lastDay, d);
+
+  const rec = {
+    id: "TM13-" + Date.now().toString().slice(-6),
+    date: new Date().toLocaleString("uz-UZ"),
+    day: d, title: mission.data.title,
+    todaySum: totalToday, balance: state.balance,
+    code: makeRecoveryCode(state)
+  };
+  state.receipts.unshift(rec);
+  saveState();
+  mission = null;
+  view = "hist";
+  render();
+  toast(`Kvitansiya tayyor! +${fmtSum(totalToday)}`);
+}
+
+function renderHist(){
+  const list = state.receipts.length ? state.receipts : [{
+    id:"DEMO-000", date:"—", day:0, title:"Hali topshiriq bajarilmagan",
+    todaySum:0, balance:state.balance, code:makeRecoveryCode(state)
+  }];
+  const r = list[0];
+  const report = `13-maktab banki hisoboti | ${state.name} (${state.cls}) | Kun: ${r.day}/15 | Balans: ${fmtSum(state.balance)} | Kod: ${r.code}`;
+  document.getElementById("app").innerHTML = `
+    <div class="topbar">
+      <div class="brand"><div class="logo">13</div><div><h1>Kvitansiya</h1><p>Skrinshot qilib guruhga yuboring</p></div></div>
+    </div>
+    <div class="receipt">
+      <h3>13-MAKTAB BANKI</h3>
+      <div class="sub">MFO: 01313-DEMO • STIR: 130000000-OYIN</div>
+      <div class="r-row"><span>Kvitansiya №</span><b>${r.id}</b></div>
+      <div class="r-row"><span>Sana/vaqt</span><span>${r.date}</span></div>
+      <div class="r-row"><span>Mijoz</span><b>${state.name} (${state.cls})</b></div>
+      <div class="r-row"><span>Karta</span><span>${state.cardNum.slice(-4)}</span></div>
+      <div class="r-row"><span>Kun / Mavzu</span><span>${r.day}-kun: ${r.title}</span></div>
+      <div class="r-row"><span>Bugungi tushum</span><b>+${fmtSum(r.todaySum)}</b></div>
+      <div class="r-row"><span>Jami balans</span><b>${fmtSum(r.balance)}</b></div>
+      <div class="r-row"><span>Tiklash kodi</span><span style="font-size:11px;word-break:break-all">${r.code}</span></div>
+      <p style="color:#475569;font-size:11px;margin-top:10px">Virtual o'yin kvitansiyasi (haqiqiy pul emas).</p>
+      <div class="stamp">TO'LANDI<br>13-MAKTAB<br>BANKI</div>
+    </div>
+    <div class="grid2">
+      <button class="btn gold" onclick="copyText(\`${report}\`,'Hisobot nusxalandi')">Hisobotni nusxalash</button>
+      <button class="btn sec" onclick="go('map')">Xaritaga qaytish</button>
+    </div>`;
+}
+function copyText(txt, msg){
+  navigator.clipboard?.writeText(txt).catch(()=>{});
+  toast(msg);
+}
+render();
+</script>
+</body>
+</html>
